@@ -1,0 +1,41 @@
+- name: Install and configure NGINX
+  hosts: server1
+  become: yes
+
+  vars_files:
+    - vault.yaml
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Copy website content
+      ansible.builtin.copy:
+        src: /home/sachin/Desktop/ansible_synnefo/template2/
+        dest: /var/www/html/
+        owner: www-data
+        group: www-data
+        mode: '0644'
+        remote_src: no
+
+    - name: Deploy nginx configuration
+      ansible.builtin.copy:
+        src: /home/sachin/Desktop/ansible_synnefo/web.conf
+        dest: /etc/nginx/web.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload nginx
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: restarted

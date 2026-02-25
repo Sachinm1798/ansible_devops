@@ -1,0 +1,59 @@
+- name: Install and configure NGINX
+  hosts: 
+  become: yes
+  vars_files:
+    - vault.yaml   # only keep if variables are actually used
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Copy website content
+      ansible.builtin.copy:
+        src: /home/sachin/Desktop/ansible_synnefo/template2
+        dest: /var/www/html/
+        owner: www-data
+        group: www-data
+        mode: '0644'
+     # notify: Reload nginx
+
+    - name: Install OpenJDK on Debian/Ubuntu
+      ansible.builtin.apt:
+          name: openjdk-8-jre-headless 
+          state: present
+          update_cache: yes
+          become: true 
+ 
+    - name: Deploy nginx configuration
+      ansible.builtin.copy:
+        src: /home/sachin/Desktop/ansible_synnefo/web.conf
+        dest: /etc/nginx/web.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload nginx
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: restarted
+
+
+# --ask-pass  --> ssh login password
+# --ask-become-pass  --> system user password
+# --ask-vault-pass  -->  vault password
+
+# ansible-playbook -i inventory.yaml playbook1.yaml 
+# ansible-playbook -i inventory.yaml playbook1.yaml --ask-become-pass
+# ansible-vault create vault.yaml   synnefo123.
+# ansible-vault edit vault.yaml   password: asd123.
+# ansible-playbook -i inventory.yaml playbook1.yaml --ask-vault-pass
+
