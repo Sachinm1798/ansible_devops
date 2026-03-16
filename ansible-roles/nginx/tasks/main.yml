@@ -1,0 +1,38 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for nginx
+
+- name: Update apt cache
+  ansible.builtin.apt:
+   update_cache: yes
+   cache_valid_time: 3600
+  become: true
+
+- name: Install nginx
+  ansible.builtin.apt:
+     name: nginx
+     state: present
+  become: true
+
+- name: Start nginx
+  ansible.builtin.systemd:
+     name: nginx
+     state: started
+  become: true
+
+- name: Copy Static HTML page
+  ansible.builtin.copy:
+    src: /home/sachin/Desktop/htdocs/template1
+    dest: /var/www/html
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart nginx
+  become: true
+
+
+  
+
+
+
+

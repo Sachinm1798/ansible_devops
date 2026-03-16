@@ -1,0 +1,11 @@
+#SPDX-License-Identifier: MIT-0
+---
+# vars file for nginx
+
+
+server_port: "80"
+server_domain: "site1.com"
+document_root: "/home/ubuntu/template1"
+index: "index.html"
+error_log: "/var/log/nginx/error.log"
+access_log: "/var/log/nginx/access.log"

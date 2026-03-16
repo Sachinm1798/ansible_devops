@@ -1,0 +1,11 @@
+server{
+
+     listen {{server_port}};
+     server_name {{server_domain}};
+     root {{document_root}};
+     index {{index}};
+     
+     location / {
+		try_files $uri $uri/ =404;
+    }
+}
